@@ -196,6 +196,7 @@ class OrcaApi:
             3: ["2_Shema_SOLAR"],
             4: ["2_Shema_SV"],
             5: ["2_Shema_ZALOG"],
+            6: ["2_Shema_DK3"],
         }
 
         tags_to_get = list(name_tags_map.values()) + [
@@ -222,6 +223,14 @@ class OrcaApi:
 
         for config in config_entries:
             if config.heating_circuit not in self.available_circuits:
+                continue
+
+            # Output C3 drives the solar pump if solar is installed
+            if (
+                config.heating_circuit == 6
+                and config.tag == "2_Vklop_C3"
+                and 3 in self.available_circuits
+            ):
                 continue
 
             unique_id = config.id
