@@ -28,7 +28,8 @@
                     "circuit_2": "Heating Circuit 2",
                     "circuit_3": "Solar",
                     "circuit_4": "Domestic Hot Water",
-                    "circuit_5": "Buffer Tank"
+                    "circuit_5": "Buffer Tank",
+                    "circuit_6": "Heating Circuit 3"
                 }
             }
         }

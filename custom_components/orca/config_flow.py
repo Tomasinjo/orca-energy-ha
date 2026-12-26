@@ -91,7 +91,7 @@ class OrcaOptionsFlowHandler(config_entries.OptionsFlow):
         if user_input is not None:
             # Collect selected circuits from individual checkboxes
             circuits = []
-            for circuit_id in ["1", "2", "3", "4", "5"]:
+            for circuit_id in ["1", "2", "3", "4", "5", "6"]:
                 if user_input.get(f"circuit_{circuit_id}", False):
                     circuits.append(int(circuit_id))
             
@@ -139,6 +139,7 @@ class OrcaOptionsFlowHandler(config_entries.OptionsFlow):
             "3": "Solar",
             "4": "Domestic Hot Water",
             "5": "Buffer Tank",
+            "6": "Heating Circuit 3",
         }
         
         for circuit_id, label in circuit_options.items():

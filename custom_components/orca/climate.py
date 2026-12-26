@@ -54,11 +54,11 @@ async def async_setup_entry(
     coordinator: OrcaDataUpdateCoordinator = hass.data[DOMAIN][entry.entry_id]
 
     # iterates thru integers representing available circuits, create separate climate entities for each circuit
-    # circuts 1 and 2 are used for room heating, usually floor and/or radiators
+    # circuits 1, 2 and 6 (third heating circuit) are used for room heating, usually floor and/or radiators
     entities = [
         OrcaClimate(coordinator, circuit_id)
         for circuit_id in coordinator.api.available_circuits
-        if circuit_id in [1, 2]
+        if circuit_id in [1, 2, 6]
     ]
     async_add_entities(entities)
 

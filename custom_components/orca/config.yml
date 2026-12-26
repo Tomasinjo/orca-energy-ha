@@ -948,6 +948,234 @@
       step: 0.1
   heating_circuit: 5
 
+## Third heating circuit (direct circuit 3). Numbered 6 because 3 is used by solar ##
+- tag: MK1_IME(3)
+  id: hc_name
+  name:
+    en: "name heating circuit"
+    si: "ime ogrevalnega kroga"
+  description: ""
+  type: "multimode"
+  # Circuit 3 has its own name list: it has no mixing circuit entries, unlike circuits 1 and 2
+  value_map:
+    1: "Heating Circuit 1"
+    2: "Heating Circuit 2"
+    3: "Heating Circuit 3"
+    4: "Direct Circuit 1"
+    5: "Direct Circuit 2"
+    6: "Direct Circuit 3"
+    7: "Cellar"
+    8: "Ground Floor"
+    9: "Floor"
+    10: "1. Floor"
+    11: "2. Floor"
+    12: "Attic"
+    13: "Radiator"
+    14: "Floor"
+    15: "Convector"
+    16: "Heating"
+    17: "Cooling"
+    18: "Wall"
+  adjustable:
+    enabled: false
+  heating_circuit: 6
+
+- tag: 2_Temp_RF3
+  id: hc_room_temp
+  name:
+    en: "room temperature"
+    si: "prostorska temperatura"
+  description: ""
+  type: "float"
+  unit: "°C"
+  adjustable:
+    enabled: false
+  heating_circuit: 6
+
+- tag: 2_Zahtevana_RF_DK_3
+  id: hc_desired_room_temp
+  name:
+    en: "desired room temperature"
+    si: "željena prostorska temperatura"
+  description: ""
+  type: "float"
+  unit: "°C"
+  adjustable:
+    enabled: false
+  heating_circuit: 6
+
+- tag: 2_Temp_prostor_dnevna_OK3
+  id: hc_desired_day_temp
+  name:
+    en: "desired day temperature"
+    si: "željena dnevna temperatura"
+  description: ""
+  type: "float"
+  unit: "°C"
+  adjustable:
+    enabled: true
+    range:
+      min: 10.0
+      max: 35.0
+      step: 0.1
+  heating_circuit: 6
+
+- tag: 2_Temp_prostor_nocna_OK3
+  id: hc_desired_night_temp
+  name:
+    en: "desired night temperature"
+    si: "željena nočna temperatura"
+  description: ""
+  type: "float"
+  unit: "°C"
+  adjustable:
+    enabled: true
+    range:
+      min: 10.0
+      max: 35.0
+      step: 0.1
+  heating_circuit: 6
+
+# C3 is shared: it drives the solar pump on systems with solar collectors.
+# Some pumps also (or only) report 2_Vklop_OK3. It is not used here, because it is unconfirmed
+# whether it shows the pump running or only the circuit being enabled.
+- tag: 2_Vklop_C3
+  id: hc_pump_status
+  name:
+    en: "pump status"
+    si: "stanje obtočne črpalke"
+  description: "Poganja vodo za gretje"
+  type: "boolean"
+  adjustable:
+    enabled: false
+  heating_circuit: 6
+
+- tag: 2_Rezim_DK3
+  id: hc_mode
+  name:
+    en: "mode of operation"
+    si: "način delovanja"
+  description: ""
+  type: "multimode"
+  value_map:
+    1: "heat"
+    2: "cool"
+    3: "auto"
+    4: "external_input_id2"
+    5: "manual"
+  adjustable:
+    enabled: false
+  heating_circuit: 6
+
+- tag: 2_Izbira_TIMERJA_MK3
+  id: timer_programme
+  name:
+    en: "timer programme"
+    si: "časovni program"
+  description: ""
+  type: "multimode"
+  value_map:
+    0: "24h"
+    1: "program 1"
+    2: "program 2"
+    3: "program 3"
+    4: "program 4"
+    5: "program 5"
+  adjustable:
+    enabled: false
+  heating_circuit: 6
+
+- tag: 2_DK3_vklop
+  id: hc_turned_on
+  name:
+    en: "turned on"
+    si: "vklopljeno"
+  description: "Ali je ogrevanje/hlajenje vklopljeno"
+  type: "boolean"
+  adjustable:
+    enabled: true
+  heating_circuit: 6
+
+- tag: 2_Zamik_krivulje_DK3
+  id: hc_curve_shift_paralell
+  name:
+    en: "parallel curve shift"
+    si: "vzporedna korekcija krivulje"
+  description: ""
+  type: "float"
+  unit: ""
+  adjustable:
+    enabled: true
+    range:
+      min: -9.9
+      max: 9.9
+      step: 0.1
+  heating_circuit: 6
+
+- tag: 2_Nagib_krivulje_DK3
+  id: hc_curve_shift_slope
+  name:
+    en: "slope curve shift"
+    si: "korekcija nagiba krivulje"
+  description: ""
+  type: "float"
+  unit: ""
+  adjustable:
+    enabled: true
+    range:
+      min: -9.9
+      max: 9.9
+      step: 0.1
+  heating_circuit: 6
+
+- tag: 2_Max_VF_DK3
+  id: hc_max_outlet_temp_heating
+  name:
+    en: "max outlet temperature heating"
+    si: "max temperatura vtoka ogrevanje"
+  description: ""
+  type: "float"
+  unit: "°C"
+  adjustable:
+    enabled: true
+    range:
+      min: 8.0
+      max: 60.0
+      step: 0.1
+  heating_circuit: 6
+
+- tag: 2_Min_VF_DK3
+  id: hc_min_outlet_temp_heating
+  name:
+    en: "min outlet temperature heating"
+    si: "min temperatura vtoka ogrevanje"
+  description: ""
+  type: "float"
+  unit: "°C"
+  adjustable:
+    enabled: true
+    range:
+      min: 8.0
+      max: 50.0
+      step: 0.1
+  heating_circuit: 6
+
+- tag: 2_Min_VF_DK3_HL
+  id: hc_min_outlet_temp_cooling
+  name:
+    en: "min outlet temperature cooling"
+    si: "min temperatura vtoka hlajenje"
+  description: ""
+  type: "float"
+  unit: "°C"
+  adjustable:
+    enabled: true
+    range:
+      min: 9.0
+      max: 40.0
+      step: 0.1
+  heating_circuit: 6
+
 ## circuit 99: Tags used for validation and internal use - not visible in orca_api output or in home assistant
 - tag: 2_Shema_MK1
   id: shema1_1
@@ -1032,6 +1260,17 @@
     en: ""
     si: ""
   description: "Indicates presence of HC 4"
+  type: "boolean"
+  adjustable:
+    enabled: false
+  heating_circuit: 99
+
+- tag: 2_Shema_DK3
+  id: shema6
+  name:
+    en: ""
+    si: ""
+  description: "Indicates presence of the third (direct) heating circuit"
   type: "boolean"
   adjustable:
     enabled: false
