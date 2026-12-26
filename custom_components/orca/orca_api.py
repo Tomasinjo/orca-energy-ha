@@ -219,18 +219,20 @@ class OrcaApi:
                         self.available_circuits.append(circuit_id)
                         break
 
+        # Output C3 drives the solar pump on systems with solar collectors, otherwise
+        # the circuit 3 pump. Only one entry can own the tag. The solar circuit can be
+        # enabled without collectors, so check what the heat pump itself reports.
+        solar_scheme = results_map.get("2_Shema_SOLAR")
+        has_collectors = bool(solar_scheme and solar_scheme.value)
+        c3_circuit = 6 if 6 in self.available_circuits and not has_collectors else 3
+
         final_config = []
 
         for config in config_entries:
             if config.heating_circuit not in self.available_circuits:
                 continue
 
-            # Output C3 drives the solar pump if solar is installed
-            if (
-                config.heating_circuit == 6
-                and config.tag == "2_Vklop_C3"
-                and 3 in self.available_circuits
-            ):
+            if config.tag == "2_Vklop_C3" and config.heating_circuit != c3_circuit:
                 continue
 
             unique_id = config.id
