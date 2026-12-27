@@ -15,7 +15,7 @@ from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import CONF_LANGUAGE, DOMAIN, LANG_EN, LANG_SI, LOGGER
+from .const import CONF_LANGUAGE, DOMAIN, LANG_EN, LANG_SI
 from .coordinator import OrcaDataUpdateCoordinator
 from .entity import OrcaEntity
 from .orca_api import CIRCUIT_NAME_MAP_SI
@@ -28,13 +28,6 @@ MODE_MAPPING = {
     "external_input_id2": HVACMode.HEAT_COOL,
     "heat": HVACMode.HEAT,
     "manual": HVACMode.HEAT_COOL,
-}
-
-REVERSE_MODE_MAPPING = {
-    HVACMode.HEAT_COOL: "auto",
-    HVACMode.COOL: "cool",
-    HVACMode.HEAT: "heat",
-    HVACMode.OFF: "off",  # cannot be directly used
 }
 
 ACTION_MAPPING = {
@@ -67,7 +60,6 @@ class OrcaClimate(OrcaEntity, ClimateEntity):
     """Representation of an Orca Climate Device."""
 
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
-    _attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT, HVACMode.COOL, HVACMode.HEAT_COOL]
     _attr_target_temperature_step = 0.1
 
     def __init__(self, coordinator: OrcaDataUpdateCoordinator, circuit_id: int) -> None:
@@ -117,14 +109,22 @@ class OrcaClimate(OrcaEntity, ClimateEntity):
         return self._get_value("hc_desired_night_temp")
 
     @property
+    def hvac_modes(self) -> list[HVACMode]:
+        """Return the modes that can be selected.
+
+        The mode of operation (hc_mode) is read-only, so a circuit can only be
+        turned off or turned on in the mode the heat pump is currently in.
+        """
+        return [HVACMode.OFF, self._circuit_mode()]
+
+    @property
     def hvac_mode(self) -> HVACMode | None:
         """Return hvac operation ie. heat, cool mode."""
         is_on = self._get_value("hc_turned_on")
         if not is_on:
             return HVACMode.OFF
 
-        mode_val = self._get_value("hc_mode")
-        return MODE_MAPPING.get(mode_val, HVACMode.HEAT_COOL)
+        return self._circuit_mode()
 
     @property
     def hvac_action(self) -> HVACAction | None:
@@ -149,6 +149,10 @@ class OrcaClimate(OrcaEntity, ClimateEntity):
     def _get_unique_id(self, id_: str) -> str:
         """Get the unique ID for a given tag ID based on circuit ID."""
         return f"{id_}_{self._circuit_id}"
+
+    def _circuit_mode(self) -> HVACMode:
+        """Return the mode set on the heat pump, also when the circuit is off."""
+        return MODE_MAPPING.get(self._get_value("hc_mode"), HVACMode.HEAT_COOL)
 
     def _single_temp_in_use(self) -> bool:
         """Check if we are in 24h regime. If yes, only single temp is used."""
@@ -178,17 +182,12 @@ class OrcaClimate(OrcaEntity, ClimateEntity):
         await self.coordinator.async_request_refresh()
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
-        """Set new target hvac mode."""
-        val = REVERSE_MODE_MAPPING.get(hvac_mode)
-        if val is None:
-            LOGGER.error("Unknown mode: %s", hvac_mode)
-            return
+        """Turn the circuit on or off.
 
-        if val == "off":
-            await self.coordinator.api.set_value_by_id("hc_turned_on", False)
-        else:
-            # Ensure On, then set mode
-            await self.coordinator.api.set_value_by_id("hc_turned_on", True)
-            await self.coordinator.api.set_value_by_id("hc_mode", val)
+        The mode itself is read-only, see hvac_modes.
+        """
+        await self.coordinator.api.set_value_by_id(
+            self._get_unique_id("hc_turned_on"), value=hvac_mode != HVACMode.OFF
+        )
 
         await self.coordinator.async_request_refresh()
